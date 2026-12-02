@@ -76,7 +76,7 @@ def run_scan(input_dir: Path, output_dir: Path) -> dict:
         except (OSError, ValueError, GltfError, json.JSONDecodeError) as exc:
             warnings.append(f"Could not inspect {source}: {exc}")
 
-    report = {"tool": "HiFi Skin Extractor", "version": "0.1.0",
+    report = {"tool": "HiFi Skin Extractor", "version": "0.2.0",
               "input": inventory, "avatars": avatars, "models": models,
               "standalone_textures": extracted_source_textures,
               "warnings": warnings,
