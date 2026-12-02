@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from .overte import OverteSourceError, download_avatar_package
+from .bulk import download_all_avatar_packages
 from .pipeline import run_scan
 
 
@@ -30,6 +31,15 @@ def build_parser() -> argparse.ArgumentParser:
                        help="Also download optional Blender/MHX2/source artifact files")
     fetch.add_argument("--max-file-mb", type=int, default=128,
                        help="Skip individual files larger than this limit (default: 128 MB)")
+    fetch_all = sub.add_parser(
+        "fetch-all-overte-avatars",
+        help="Download every file in every package in the official Overte Avatar index",
+    )
+    fetch_all.add_argument("-o", "--output", type=Path, default=Path("overte-avatar-corpus"))
+    fetch_all.add_argument("--repo", default="overte-org/overte-content")
+    fetch_all.add_argument("--branch", default="master")
+    fetch_all.add_argument("--max-file-mb", type=int, default=512)
+
     return parser
 
 
@@ -41,6 +51,15 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(report["summary"], indent=2))
             print(f"Report: {(args.output.expanduser().resolve() / 'report.json')}")
             return 0
+
+        if args.command == "fetch-all-overte-avatars":
+            report = download_all_avatar_packages(
+                args.output, repo=args.repo, branch=args.branch,
+                max_file_mb=args.max_file_mb,
+            )
+            print(json.dumps(report["summary"], indent=2))
+            print(f"Corpus report: {(args.output.expanduser().resolve() / 'corpus-report.json')}")
+            return 0 if report["summary"]["packages_failed"] == 0 else 1
 
         report = download_avatar_package(
             args.package,
