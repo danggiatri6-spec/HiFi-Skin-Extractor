@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+- Add bulk retrieval of every package in the official Overte Avatar index.
+- Preserve all package files, including alternate model formats and editable artifacts.
+- Add corpus-level report and continue after individual package failures.
+- Preserve original texture bytes without resizing or recompression.
+
+
 ## 0.2.0 - Overte package retrieval
 
 - Add public Overte content repository package downloader.
