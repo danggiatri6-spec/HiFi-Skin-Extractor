@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 - Overte package retrieval
+
+- Add public Overte content repository package downloader.
+- Resolve package resource metadata to its main FST, then follow FST model and texture-directory references.
+- Preserve repeated FST fields including joint indices and blendshape mappings.
+- Download only selected runtime files by default; optional source artifacts are opt-in.
+- Record Git blob IDs, SHA-256 hashes, license metadata and skipped-file reasons.
+- Add path-traversal and download-host allowlist checks.
+- Expand Overte source audit with verified Kim, Mason, Summer and Woody package references.
+
 ## 0.1.0 - Initial MVP
 
 - Add local asset scanner and FST descriptor parser.
