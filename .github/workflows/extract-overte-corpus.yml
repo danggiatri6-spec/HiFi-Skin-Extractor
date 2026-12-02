@@ -1,0 +1,41 @@
+name: Extract Overte Avatar Corpus
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/extract-overte-corpus.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout extractor
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install extractor
+        run: python -m pip install -e .
+      - name: Download all indexed Overte Avatar packages
+        run: hifi-skin-extractor fetch-all-overte-avatars -o ./overte-avatar-corpus --max-file-mb 1024
+      - name: Archive extracted corpus
+        run: |
+          python - <<'PY'
+          import shutil
+          shutil.make_archive("overte-avatar-corpus", "zip", root_dir="overte-avatar-corpus")
+          PY
+      - name: Upload extracted corpus and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: overte-avatar-corpus
+          path: |
+            overte-avatar-corpus.zip
+            overte-avatar-corpus/corpus-report.json
+          if-no-files-found: error
+          retention-days: 7
