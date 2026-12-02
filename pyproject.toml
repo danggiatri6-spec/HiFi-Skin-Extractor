@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hifi-skin-extractor"
+version = "0.1.0"
+description = "Standalone HiFi / Overte avatar asset and skin texture inspector"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "danggiatri6-spec"}]
+dependencies = []
+
+[project.scripts]
+hifi-skin-extractor = "hifi_skin_extractor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
