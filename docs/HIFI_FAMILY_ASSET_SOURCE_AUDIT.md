@@ -84,3 +84,22 @@ References:
 ## Audit limitations
 
 This is a repository-tree and metadata audit, not a completed 3D asset inspection. It does not yet prove that the candidate textures are assigned to the visible skin mesh, that head and body use the same UV layout, or that all upstream contributors permit unrestricted redistribution.
+
+
+## Follow-up: FST metadata spot-check
+
+The six candidate FST files (Mike, Sean, Kim, Tanya, Summer, Mason) were fetched and compared.
+
+Observed in all six:
+- `type = body+head`: the runtime package is declared as a combined body-and-head avatar, not separate head/body avatar packages.
+- `filename = <avatar>.fbx` and `texdir = textures`.
+- Standard HiFi joint mappings for eyes, neck, hands, hips, spine, and head.
+- Facial blendshape mappings for jaw, lips, smile, brows, and eye blink.
+
+Important quality warning:
+- The Mike FST begins with `name = Sean`, although its resource metadata and file names identify Mike.
+- The six FSTs contain highly similar jointIndex and blendshape mappings, including repeated mesh labels such as `Male_casualsuit06`, `Short02`, and `Body`. This may be legitimate shared rigging or copied metadata; it must be checked against the actual FBX node/material names.
+- The FSTs do not themselves establish whether the face and body use one texture, separate textures, or shared UVs. The referenced FBX must be parsed.
+
+Therefore these are verified combined-avatar packages with skin-texture candidates, but not yet verified separable head/body skin templates. The FST data alone is insufficient to claim UV compatibility with a future unified avatar.
+
