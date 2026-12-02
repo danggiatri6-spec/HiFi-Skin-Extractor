@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -35,18 +36,31 @@ def download_all_avatar_packages(
         package_path = "Bazaar" + item["location"]
         destination = output_dir / name
         try:
-            report = download_avatar_package(
-                package_path, destination, repo=repo, branch=branch,
-                include_artifacts=True, include_all_files=True,
-                max_file_mb=max_file_mb,
-            )
+            try:
+                report = download_avatar_package(
+                    package_path, destination, repo=repo, branch=branch,
+                    include_artifacts=True, include_all_files=True,
+                    max_file_mb=max_file_mb,
+                )
+            except OverteSourceError:
+                # The upstream index uses "Woody" but the directory is lowercase.
+                if name.lower() != "woody":
+                    raise
+                package_path = "Bazaar/Avatars/woody"
+                report = download_avatar_package(
+                    package_path, destination, repo=repo, branch=branch,
+                    include_artifacts=True, include_all_files=True,
+                    max_file_mb=max_file_mb,
+                )
             results.append({
                 "name": name, "package_path": package_path,
                 "status": "complete" if not report["summary"]["skipped_files"] else "partial",
                 "summary": report["summary"],
                 "report": str(destination / "package-report.json"),
             })
+            print(f"[{results[-1]['status'].upper()}] {name}: {report['summary']}", flush=True)
         except (OSError, ValueError, OverteSourceError) as exc:
+            print(f"[FAILED] {name} ({package_path}): {exc}", file=sys.stderr, flush=True)
             results.append({
                 "name": name, "package_path": package_path,
                 "status": "failed", "error": str(exc),
