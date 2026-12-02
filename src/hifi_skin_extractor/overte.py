@@ -155,26 +155,32 @@ def download_avatar_package(
     model_path = f"{PurePosixPath(fst_path).parent}/{model_relative}"
     selected_paths = {resource_entry["path"], fst_path, model_path}
 
+    # One recursive metadata walk supplies all file entries; binary bytes are fetched
+    # only for selected paths, never for the entire package.
+    all_entries = _walk_files(repo, branch, package_path)
+    entries_by_path = {item.get("path"): item for item in all_entries}
+
     if texdir:
         texture_relative = _safe_relative(texdir)
         texture_path = f"{PurePosixPath(fst_path).parent}/{texture_relative}"
-        for item in _walk_files(repo, branch, texture_path):
-            selected_paths.add(item["path"])
+        for item in all_entries:
+            item_path = item.get("path", "")
+            if item_path.startswith(texture_path + "/"):
+                selected_paths.add(item_path)
 
     # Always retain package-level license evidence, including separate artifact license files.
-    for item in _walk_files(repo, branch, package_path):
-        name = PurePosixPath(item["path"]).name.lower()
+    for item in all_entries:
+        item_path = item.get("path", "")
+        name = PurePosixPath(item_path).name.lower()
         if name in {"license", "license.txt", "license.md", "copying"}:
-            selected_paths.add(item["path"])
-        if include_artifacts and "artifacts/" in item["path"]:
-            selected_paths.add(item["path"])
+            selected_paths.add(item_path)
+        if include_artifacts and "/artifacts/" in item_path:
+            selected_paths.add(item_path)
 
     files: list[dict[str, Any]] = []
     for path in sorted(selected_paths):
-        entry = next((x for x in _walk_files(repo, branch, str(PurePosixPath(path).parent))
-                      if x.get("path") == path), None)
+        entry = entries_by_path.get(path)
         if entry is None:
-            # Resolve exact path (including model/FST files) from its containing directory.
             raise OverteSourceError(f"Referenced package file is missing from repository: {path}")
         size = int(entry.get("size") or 0)
         if size > max_file_mb * 1024 * 1024:
