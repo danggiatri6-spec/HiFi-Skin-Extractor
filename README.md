@@ -41,6 +41,16 @@ hifi-skin-extractor fetch-overte-avatar Bazaar/Avatars/Kim -o ./overte/Kim-full 
 
 To avoid unexpectedly large downloads, individual files above 128 MB are skipped by default. Change the limit explicitly with `--max-file-mb`. The command requires internet access to GitHub's public API and raw file host.
 
+### Download the complete official Overte Avatar corpus
+
+Retrieve every package in the live `Bazaar/Avatars/index.json` (the currently audited index lists 18 projects), including every file within each package rather than only the runtime model and declared texture directory:
+
+```bash
+hifi-skin-extractor fetch-all-overte-avatars -o ./overte-avatar-corpus
+```
+
+This preserves alternate model formats, editable source artifacts, all texture maps, metadata and license files. Each avatar gets a `package-report.json`; the root gets `corpus-report.json`. The default per-file limit is 512 MB and can be changed with `--max-file-mb`. A failed package is recorded while the remaining packages continue. Original texture bytes are retained without resizing or recompression.
+
 ### Scan a local avatar directory
 
 ```bash
