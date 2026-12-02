@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 
 from .classify import classify_path
@@ -25,12 +26,25 @@ def run_scan(input_dir: Path, output_dir: Path) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
     root = Path(inventory["root"])
     processed_models = set()
-    avatars, warnings = [], []
+    avatars, warnings, extracted_source_textures = [], [], []
 
+    # Preserve every discovered standalone texture too: FST packages sometimes
+    # reference textures through engine-specific material maps that need review.
     for record in inventory["files"]:
         source = Path(record["path"])
         record["sha256"] = _sha256(source)
         record["classification"] = classify_path(source)
+        if record["kind"] == "texture":
+            relative = Path(record["relative_path"])
+            destination = output_dir / "textures" / "source" / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if source.resolve() != destination.resolve():
+                shutil.copy2(source, destination)
+            extracted_source_textures.append({
+                "source": str(source), "extracted_path": str(destination),
+                "sha256": record["sha256"], "size_bytes": source.stat().st_size,
+                "classification": record["classification"]})
+
         if record["kind"] != "avatar_descriptor":
             continue
         fst = parse_fst(source)
@@ -64,9 +78,11 @@ def run_scan(input_dir: Path, output_dir: Path) -> dict:
 
     report = {"tool": "HiFi Skin Extractor", "version": "0.1.0",
               "input": inventory, "avatars": avatars, "models": models,
+              "standalone_textures": extracted_source_textures,
               "warnings": warnings,
               "summary": {"avatar_descriptors": len(avatars), "inspected_gltf_models": len(models),
                           "extracted_images": sum(1 for m in models for i in m["images"] if "extracted_path" in i),
+                          "copied_standalone_textures": len(extracted_source_textures),
                           "warnings": len(warnings)}}
     (output_dir / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report
