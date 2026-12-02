@@ -115,6 +115,7 @@ def download_avatar_package(
     repo: str = DEFAULT_REPO,
     branch: str = DEFAULT_BRANCH,
     include_artifacts: bool = False,
+    include_all_files: bool = False,
     max_file_mb: int = 128,
 ) -> dict[str, Any]:
     """Download the runtime package and provenance manifest for one Overte avatar.
@@ -167,6 +168,10 @@ def download_avatar_package(
             item_path = item.get("path", "")
             if item_path.startswith(texture_path + "/"):
                 selected_paths.add(item_path)
+
+    # Full-corpus mode preserves every file in the package.
+    if include_all_files:
+        selected_paths.update(item.get("path") for item in all_entries if item.get("path"))
 
     # Always retain package-level license evidence, including separate artifact license files.
     for item in all_entries:
@@ -226,6 +231,7 @@ def download_avatar_package(
         "limitations": [
             "This command downloads and inventories source files; it does not decode FBX geometry.",
             "Texture role candidates still require model material/mesh inspection.",
+            "Original files are preserved byte-for-byte; no image resizing or recompression is performed.",
             "License metadata must be reviewed per credited component before redistribution.",
         ],
     }
