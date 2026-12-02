@@ -21,7 +21,7 @@ python -m pip install -e .
 hifi-skin-extractor scan "D:/Overte/avatars" -o "./hifi-extracted"
 ```
 
-The output contains `report.json`, copied texture files under `textures/`, and per-avatar JSON inventories under `avatars/`.
+The output contains `report.json` and copied texture files under `textures/`. Avatar descriptor details are included in the report's `avatars` array.
 
 ## Supported input (MVP)
 
