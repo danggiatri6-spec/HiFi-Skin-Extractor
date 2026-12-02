@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - ".github/workflows/extract-overte-corpus.yml"
+      - "src/hifi_skin_extractor/bulk.py"
+      - "src/hifi_skin_extractor/overte.py"
 
 permissions:
   contents: read
@@ -25,17 +27,19 @@ jobs:
       - name: Download all indexed Overte Avatar packages
         run: hifi-skin-extractor fetch-all-overte-avatars -o ./overte-avatar-corpus --max-file-mb 1024
       - name: Archive extracted corpus
+        if: always()
         run: |
           python - <<'PY'
           import shutil
           shutil.make_archive("overte-avatar-corpus", "zip", root_dir="overte-avatar-corpus")
           PY
       - name: Upload extracted corpus and reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: overte-avatar-corpus
           path: |
             overte-avatar-corpus.zip
             overte-avatar-corpus/corpus-report.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
